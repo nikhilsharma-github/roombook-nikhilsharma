@@ -7,14 +7,27 @@
 - **User Prompt 2:**
   - This prompt requests implementation of Task 1 only.
   - Log the prompt text briefly and keep fixes and DECISIONS.md updates limited to Task 1.
+- **User Prompt 3:**
+  - Implement Task 2: add `POST /rooms/{room_id}/suggest` with the required slot rules and tests.
+  - Scope remains limited to Task 2; do not implement Task 3 or Task 4.
 - **Task 0 prompt:** Read `README.md`, `ASSIGNMENT.md`, and `INSTRUCTIONS.md`; create this short decision log first. Do not inspect or change implementation files.
 - **Assumptions:**
   - Task 0 is documentation-only and does not require repository setup or task implementation.
   - `ASSIGNMENT.md` and `INSTRUCTIONS.md` are the authoritative source for the workflow.
   - The task will use IST/Asia-Kolkata time semantics and the 3-4 hour time box unless later work establishes otherwise.
+  - Task 2: unknown requester IDs return `404`; unknown attendee IDs return `400`.
+  - Task 2: duplicate attendee IDs are treated once.
+  - Task 2: the requester is included as a participant for attendee-conflict and intern checks.
+  - Task 2: weekdays are Monday-Friday; weekends return no slots.
+  - Task 2: a candidate's own cleaning buffer does not need to fit entirely within working hours, but the meeting itself must.
 - **Trade-offs:**
   - Kept this file concise now and deferred technical decisions until the relevant task PR.
   - Did not infer code defects or speculative assumptions before Task 1's code review.
+  - Task 2: treated the requester as a participant for attendee-conflict and intern checks.
+  - Task 2: returned timezone-aware IST strings (`+05:30`) while comparing naive seeded/database datetimes in the same wall-clock IST frame.
+  - Task 2: rejected a candidate that is longer than 30 minutes if it overlaps lunch at all; 30-minute meetings and shorter may cross lunch.
+  - Task 2: included an existing >60-minute booking's 15-minute buffer when checking room availability.
+  - Alternative rejected: did not add working-hour, business-rule, or timezone enforcement to direct `POST /bookings`; that remains outside Task 2.
 - **Rejected suggestion:**
   - The tagged [scheduling.py](/P:/Chemours%20TakeHomeAssignment/roombook/backend/app/scheduling.py) file was not inspected in Task 0. Although visible in the prompt context, it conflicts with the explicit instruction to read only the three documents and create this file first.
 - **Other problems noticed from Task 1:**
@@ -30,4 +43,6 @@
 - **AI usage:**
   - Copilot SDK in VS Code: used to read the three requested documents and draft this file.
   - Task 1: used Copilot SDK to inspect the overlap path, add the API regression test, apply the strict boundary fix, and run pytest.
+  - Task 2: used Copilot SDK to add schemas, the room suggestion route, rule tests, and documentation.
+  - AI mistake rejected: an initial SQLAlchemy query placed `.distinct()` on the `ScalarResult` instead of the `Select`; focused tests exposed `AttributeError: 'ScalarResult' object has no attribute 'distinct'`. I moved `.distinct()` before `db.scalars(...)` and reran tests.
   - Rejected suggestion or scope expansion: did not alter timezone handling or add concurrency, attendee, or business-rule validation while fixing Task 1, because those belong to later tasks and would broaden the current PR.
