@@ -1,0 +1,33 @@
+# Decisions
+
+- **User Prompt 1:**
+  - Fix the Task 1 back-to-back booking bug.
+  - Add a regression test.
+  - Document only additional issues found; do not implement later tasks.
+- **User Prompt 2:**
+  - This prompt requests implementation of Task 1 only.
+  - Log the prompt text briefly and keep fixes and DECISIONS.md updates limited to Task 1.
+- **Task 0 prompt:** Read `README.md`, `ASSIGNMENT.md`, and `INSTRUCTIONS.md`; create this short decision log first. Do not inspect or change implementation files.
+- **Assumptions:**
+  - Task 0 is documentation-only and does not require repository setup or task implementation.
+  - `ASSIGNMENT.md` and `INSTRUCTIONS.md` are the authoritative source for the workflow.
+  - The task will use IST/Asia-Kolkata time semantics and the 3-4 hour time box unless later work establishes otherwise.
+- **Trade-offs:**
+  - Kept this file concise now and deferred technical decisions until the relevant task PR.
+  - Did not infer code defects or speculative assumptions before Task 1's code review.
+- **Rejected suggestion:**
+  - The tagged [scheduling.py](/P:/Chemours%20TakeHomeAssignment/roombook/backend/app/scheduling.py) file was not inspected in Task 0. Although visible in the prompt context, it conflicts with the explicit instruction to read only the three documents and create this file first.
+- **Other problems noticed from Task 1:**
+  - **High — concurrent double booking:** [bookings.py](/P:/Chemours%20TakeHomeAssignment/roombook/backend/app/routers/bookings.py) performs a read/check/add/write without a database constraint or lock; simultaneous requests can both succeed. Address in Task 3.
+  - **Medium — timezone offsets are discarded:** [schemas.py](/P:/Chemours%20TakeHomeAssignment/roombook/backend/app/schemas.py) replaces `tzinfo` with `None` instead of converting/validating against IST. A `+05:30` or other offset can therefore be misinterpreted.
+  - **Medium — attendee conflicts are not checked:** `create_booking` checks only room overlap, so one user can be booked in two rooms at the same time. Address in Task 2.
+  - **Medium — business rules are not enforced on direct booking:** direct POST requests do not validate working hours, 15-minute boundaries, duration, cleaning buffers, intern restrictions, or lunch overlap. Address in Task 2.
+  - **Medium — date filtering assumes naive local times:** [bookings.py](/P:/Chemours%20TakeHomeAssignment/roombook/backend/app/routers/bookings.py) constructs naive day boundaries, which may diverge from timezone-aware stored or requested values.
+  - **Medium — creator/attendee consistency is unclear:** `creator_id` is not automatically added to `attendee_ids`; payload semantics allow a creator to have no attendee entry.
+  - **Low — no minimum title validation:** Booking titles default to an empty string and are not required to be meaningful.
+- **With more time:**
+  - Add Task 1's bugs and severity; then document assumptions and trade-offs as Tasks 2-4 are implemented.
+- **AI usage:**
+  - Copilot SDK in VS Code: used to read the three requested documents and draft this file.
+  - Task 1: used Copilot SDK to inspect the overlap path, add the API regression test, apply the strict boundary fix, and run pytest.
+  - Rejected suggestion or scope expansion: did not alter timezone handling or add concurrency, attendee, or business-rule validation while fixing Task 1, because those belong to later tasks and would broaden the current PR.
