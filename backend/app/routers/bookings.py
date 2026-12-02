@@ -33,7 +33,13 @@ def list_bookings(
 
 @router.post("", response_model=BookingOut, status_code=201)
 def create_booking(payload: BookingIn, db: Session = Depends(get_db)):
-    room = db.get(Room, payload.room_id)
+    if db.get_bind().dialect.name == "sqlite":
+        # SQLite ignores FOR UPDATE, so acquire its writer lock before checking availability.
+        db.connection().exec_driver_sql("BEGIN IMMEDIATE")
+
+    room = db.scalar(
+        select(Room).where(Room.id == payload.room_id).with_for_update()
+    )
     if room is None:
         raise HTTPException(status_code=404, detail="Room not found")
     if db.get(User, payload.creator_id) is None:
