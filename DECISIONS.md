@@ -46,3 +46,9 @@
   - Task 2: used Copilot SDK to add schemas, the room suggestion route, rule tests, and documentation.
   - AI mistake rejected: an initial SQLAlchemy query placed `.distinct()` on the `ScalarResult` instead of the `Select`; focused tests exposed `AttributeError: 'ScalarResult' object has no attribute 'distinct'`. I moved `.distinct()` before `db.scalars(...)` and reran tests.
   - Rejected suggestion or scope expansion: did not alter timezone handling or add concurrency, attendee, or business-rule validation while fixing Task 1, because those belong to later tasks and would broaden the current PR.
+- **Task 3 — Preventing concurrent double booking:**
+  - Lock the room row with `SELECT ... FOR UPDATE` before checking existing bookings. PostgreSQL holds that lock until commit, so concurrent booking requests for the same room are checked sequentially; the later request sees the committed booking and returns `409`.
+  - SQLite does not implement row-level `FOR UPDATE`, so the route starts an immediate transaction before checking availability. This serializes SQLite writers and lets the local concurrency test exercise the race.
+  - Rejected an exclusion constraint because it would need database-specific range/index support and additional setup to work across the PostgreSQL and SQLite configurations used here.
+  - The guarantee depends on booking writes using this route's locking protocol and PostgreSQL's default `READ COMMITTED` isolation; direct database writes or a different isolation configuration need a database-level constraint or retry strategy. SQLite's immediate transaction also serializes all writers, not just bookings for one room.
+- **Task 3 AI usage:** Used Copilot SDK in VS Code to implement the room lock, add a concurrent-request regression test, and update this decision log.
