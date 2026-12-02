@@ -59,3 +59,7 @@
   - Kept the form and CSS simple, and used the API's default empty booking title rather than adding an unrequested title field.
   - Verified with `npm run build` and a local browser smoke test for loading rooms/users, suggestions, and a simulated `409` refresh. The conflict response was intercepted, so the smoke test did not modify the local booking data.
 - **Task 4 AI usage:** Used Copilot SDK in VS Code to inspect the existing API contract, implement the React form and conflict handling, and verify the build and browser behavior.
+- **Next Plans:**
+  - Improvising UI of the application like Navigation, Slot Table, User Information, Booking Form, etc by using some UI Library like Tailwind, Bootstrap, AG Grid, etc. 
+  - Showing more details about the booking information, the users, and improving the User Experience. 
+  - A feature to specifically look for the booked or occupied meeting slots by each user separately. 
