@@ -82,3 +82,85 @@ td {
 .error {
   color: #cf222e;
 }
+
+.slot-finder {
+  margin-top: 16px;
+}
+
+.slot-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.slot-form > label {
+  display: grid;
+  gap: 6px;
+}
+
+.slot-form select,
+.slot-form input[type="date"] {
+  box-sizing: border-box;
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.attendee-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  border: 1px solid #d0d7de;
+  border-radius: 6px;
+}
+
+.attendee-option {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.slot-form button,
+.suggested-slots button {
+  min-height: 36px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+.suggested-slots {
+  margin-top: 16px;
+}
+
+.suggested-slots h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.suggested-slots ul {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.suggested-slots li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #eaeef2;
+}
+
+.notice {
+  color: #1a7f37;
+}
+
+.warning {
+  color: #9a6700;
+}

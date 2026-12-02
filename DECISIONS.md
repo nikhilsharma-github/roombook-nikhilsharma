@@ -39,7 +39,7 @@
   - **Medium — creator/attendee consistency is unclear:** `creator_id` is not automatically added to `attendee_ids`; payload semantics allow a creator to have no attendee entry.
   - **Low — no minimum title validation:** Booking titles default to an empty string and are not required to be meaningful.
 - **With more time:**
-  - Add Task 1's bugs and severity; then document assumptions and trade-offs as Tasks 2-4 are implemented.
+  - Add focused frontend tests for slot search, successful booking, and conflict refresh.
 - **AI usage:**
   - Copilot SDK in VS Code: used to read the three requested documents and draft this file.
   - Task 1: used Copilot SDK to inspect the overlap path, add the API regression test, apply the strict boundary fix, and run pytest.
@@ -52,3 +52,14 @@
   - Rejected an exclusion constraint because it would need database-specific range/index support and additional setup to work across the PostgreSQL and SQLite configurations used here.
   - The guarantee depends on booking writes using this route's locking protocol and PostgreSQL's default `READ COMMITTED` isolation; direct database writes or a different isolation configuration need a database-level constraint or retry strategy. SQLite's immediate transaction also serializes all writers, not just bookings for one room.
 - **Task 3 AI usage:** Used Copilot SDK in VS Code to implement the room lock, add a concurrent-request regression test, and update this decision log.
+- **Task 4 — React UI:**
+  - Reused the existing `/rooms`, `/users`, `/rooms/{room_id}/suggest`, and `/bookings` APIs; no backend changes were needed.
+  - The organizer is selected separately because the suggestion endpoint requires a `requester_id`. The form date shares state with the existing date navigation and booking list.
+  - The booking endpoint remains authoritative for availability. On `409 Conflict`, the UI explains that the slot was taken and requests updated suggestions; successful bookings refresh the booking list.
+  - Kept the form and CSS simple, and used the API's default empty booking title rather than adding an unrequested title field.
+  - Verified with `npm run build` and a local browser smoke test for loading rooms/users, suggestions, and a simulated `409` refresh. The conflict response was intercepted, so the smoke test did not modify the local booking data.
+- **Task 4 AI usage:** Used Copilot SDK in VS Code to inspect the existing API contract, implement the React form and conflict handling, and verify the build and browser behavior.
+- **Next Plans:**
+  - Improvising UI of the application like Navigation, Slot Table, User Information, Booking Form, etc by using some UI Library like Tailwind, Bootstrap, AG Grid, etc. 
+  - Showing more details about the booking information, the users, and improving the User Experience. 
+  - A feature to specifically look for the booked or occupied meeting slots by each user separately. 

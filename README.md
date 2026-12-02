@@ -58,6 +58,16 @@ npm run dev
 
 Open http://localhost:5173. The dev server proxies `/api/*` to the backend on port 8000.
 
+### UI smoke test
+
+With the backend and frontend running, open the app and:
+
+1. Choose a room, organizer, attendees, duration, and date, then select **Find available slots**.
+2. Select **Book this slot** for one of the suggestions. Confirm the booking appears in the list for that date.
+3. To check conflict handling, find slots, then use http://localhost:8000/docs to create a booking for the same room and exact start/end time as one of the suggestions. Return to the app and try booking that now-stale suggestion. The app should report that the slot was taken and show updated suggestions.
+
+The conflict check creates a booking. Use a disposable local database or reseed the sample data afterward with `python -m app.seed` (this resets the database).
+
 ## Sample data
 
 `python -m app.seed` loads 6 users, 3 rooms and a few bookings. Most bookings are on **Monday 2026-12-07**, and there are some on the days around it. The frontend opens on that date.
